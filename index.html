@@ -37,7 +37,11 @@ h1{position:relative;font-family:Anton,Impact,sans-serif;font-weight:400;font-si
 .pago .alias{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:34px;line-height:1.25;color:#fff;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .pago .titular{margin-bottom:14px}
 .copiar{width:100%;min-height:50px;padding:8px 14px;border:0;background:var(--amarillo);color:#000;font:inherit;font-weight:700;font-size:19px;cursor:pointer}
-.pago .ayuda{margin-top:12px}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
+.app{min-height:54px;padding:6px 10px;border:2px solid var(--amarillo);background:#000;color:var(--amarillo);font-family:Anton,Impact,sans-serif;font-size:20px;line-height:1.2;cursor:pointer}
+.app:active{background:var(--amarillo);color:#000}
+.app:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pago .estado{min-height:46px;color:#fff}
 .aviso{padding:0 20px;color:var(--amarillo)}
 .muestra{padding:8px 16px;text-align:center;font-size:15px;background:#fff;color:#000}
 @media(prefers-reduced-motion:no-preference){.equis path{animation:entrar .5s cubic-bezier(.2,.8,.2,1) both}.equis path+path{animation-delay:.12s}@keyframes entrar{from{transform:translate(60px,-93px);opacity:0}}}
@@ -54,14 +58,15 @@ h1{position:relative;font-family:Anton,Impact,sans-serif;font-weight:400;font-si
 
   <button class="fila pagar" id="pagar" aria-expanded="false" aria-controls="pago">
     <span class="aro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3zM3 10.500h18M7 15h4"/></svg></span>
-    <span><b>Mercado Pago</b><small>Copiá el alias para pagar</small></span>
+    <span><b>Pagar</b><small>Elegí tu app o tu banco</small></span>
   </button>
   <div class="pago" id="pago" hidden>
     <p>Alias</p>
     <p class="alias" id="alias"></p>
     <p class="titular" id="titular"></p>
+    <p class="estado" id="estado" aria-live="polite">Tocá tu app: copiamos el alias y la abrimos. Ahí entrá a Transferir y pegalo.</p>
+    <div class="apps" id="apps"></div>
     <button class="copiar" id="copiar" aria-live="polite">Copiar alias</button>
-    <p class="ayuda">Después abrí Mercado Pago, tocá Transferir y pegá el alias. Fijate que el nombre coincida.</p>
   </div>
 
   <a class="fila" id="instagram">
@@ -114,6 +119,40 @@ $('copiar').onclick = async () => {
   $('copiar').textContent = ok ? 'Alias copiado' : 'Mantené apretado el alias para copiarlo';
   setTimeout(() => { $('copiar').textContent = 'Copiar alias'; }, 3500);
 };
+// Apps para pagar. En Android, si el esquema no abre la app, el celular va a su ficha de Play Store, que tiene el botón Abrir.
+// En iPhone solo Mercado Pago usa esquema directo; las demás van a su ficha de App Store.
+const APPS = [
+  { nombre: 'Mercado Pago', paquete: 'com.mercadopago.wallet', esquema: 'mercadopago', ios: '925436649', directoIos: true },
+  { nombre: 'BNA+', paquete: 'ar.com.bna.digital', esquema: 'bna', ios: '6446181557' },
+  { nombre: 'Banco Pampa', paquete: 'com.redlink.android_hb3.lapampa', esquema: 'pampa', ios: '6444491205' },
+  { nombre: 'Naranja X', paquete: 'com.tarjetanaranja.ncuenta', esquema: 'naranjax', ios: '1452691757' },
+  { nombre: 'Ualá', paquete: 'ar.com.bancar.uala', esquema: 'uala', ios: '1279808159' },
+  { nombre: 'MODO', paquete: 'com.playdigital.modo', esquema: 'modo', ios: '1530606263' }
+];
+const esAndroid = /Android/i.test(navigator.userAgent);
+const esIos = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+function destino(app) {
+  if (esAndroid) return 'intent://home#Intent;scheme=' + app.esquema + ';package=' + app.paquete + ';end';
+  if (esIos) return app.directoIos ? app.esquema + '://home' : 'https://apps.apple.com/ar/app/id' + app.ios;
+  return '';
+}
+async function copiarAlias() {
+  try { await navigator.clipboard.writeText(DATOS.alias); return true; }
+  catch { return copiarSeleccion(); }
+}
+APPS.forEach(app => {
+  const b = document.createElement('button');
+  b.className = 'app';
+  b.textContent = app.nombre;
+  b.onclick = async () => {
+    const ok = await copiarAlias();
+    const url = destino(app);
+    $('estado').textContent = (ok ? 'Alias copiado. ' : 'No se pudo copiar: el alias es ' + DATOS.alias + '. ') +
+      (url ? 'Si no se abre ' + app.nombre + ', abrila vos y pegalo.' : 'Abrí ' + app.nombre + ' en tu celular.');
+    if (url) location.href = url;
+  };
+  $('apps').append(b);
+});
 function enlace(id, dato, url) {
   const a = $(id);
   if (dato) { a.href = url; a.rel = 'noopener'; return; }
