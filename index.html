@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolton</title>
+<meta name="description" content="Pagá, seguinos, dejá tu reseña o escribinos.">
+<meta name="theme-color" content="#2b2b2b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='300 0 500 505'%3E%3Cpath fill='%23ffd740' d='M360 13h85q12 0 18 10l134 207-160 249q-8 12-22 12h-87l169-261zM656 13h82L613 207l-47-74 74-111q6-9 16-9zM613 250l158 241h-82q-14 0-22-12L566 325z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#2b2b2b;--fila:#383838;--linea:#4a4a4a;--amarillo:#ffd740;--texto:#fff;--suave:#c4c4c4}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{min-height:100vh;min-height:100dvh;background:var(--fondo);color:var(--texto);font-family:Jost,"Century Gothic",system-ui,sans-serif;font-size:17px;line-height:1.4;display:flex;flex-direction:column}
+main{width:100%;max-width:430px;margin:auto;padding:36px 20px 28px}
+.logo{display:block;width:118px;margin:0 auto 8px}
+h1{text-align:center;font-size:34px;font-weight:700;letter-spacing:.09em;line-height:1;padding-left:.09em;margin-bottom:34px}
+.fila{display:flex;align-items:center;gap:16px;width:100%;min-height:72px;padding:12px 18px;margin-bottom:10px;border:1px solid var(--linea);border-radius:6px;background:var(--fila);color:var(--texto);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.fila:active{border-color:var(--amarillo)}
+.fila:focus-visible,.copiar:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.fila svg{width:28px;height:28px;flex:none;color:var(--amarillo)}
+.fila span{flex:1;min-width:0}
+.fila b{display:block;font-weight:500;font-size:19px;line-height:1.25}
+.fila small{display:block;font-size:15px;color:var(--suave)}
+.fila .flecha{width:16px;height:22px}
+.pagar{background:var(--amarillo);border-color:var(--amarillo);color:#222}
+.pagar svg,.pagar small{color:#222}
+.pagar .flecha{transition:transform .2s}
+.pagar[aria-expanded=true]{margin-bottom:0;border-radius:6px 6px 0 0}
+.pagar[aria-expanded=true] .flecha{transform:rotate(90deg)}
+.pago{margin-bottom:10px;padding:18px;border:1px solid var(--amarillo);border-top:0;border-radius:0 0 6px 6px}
+.pago p{color:var(--suave);font-size:15px}
+.alias{font-size:23px;font-weight:700;overflow-wrap:anywhere;user-select:all}
+.titular{margin-bottom:14px}
+.copiar{width:100%;min-height:50px;border:0;border-radius:6px;background:var(--amarillo);color:#222;font:inherit;font-weight:700;cursor:pointer}
+.ayuda{margin-top:12px}
+.aviso{min-height:24px;margin-top:14px;text-align:center;color:var(--amarillo);font-size:15px}
+.muestra{padding:8px 16px;text-align:center;font-size:14px;background:#fff;color:#222}
+@media(prefers-reduced-motion:reduce){.pagar .flecha{transition:none}}
+</style>
+</head>
+<body>
+<p class="muestra" id="muestra" hidden>Muestra: falta el nombre del titular</p>
+<main>
+  <svg class="logo" viewBox="320 5 460 494" aria-hidden="true"><path fill="#ffd740" d="M360 13h85q12 0 18 10l134 207-160 249q-8 12-22 12h-87l169-261zM656 13h82L613 207l-47-74 74-111q6-9 16-9zM613 250l158 241h-82q-14 0-22-12L566 325z"/></svg>
+  <h1>BOLTON</h1>
+
+  <button class="fila pagar" id="pagar" aria-expanded="false" aria-controls="pago">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3zM3 10.500h18M7 15h4"/></svg>
+    <span><b>Pagar con Mercado Pago</b><small>Ver y copiar el alias</small></span>
+    <svg class="flecha" viewBox="0 0 16 22" fill="currentColor" aria-hidden="true"><path d="M2 1h5l7 10-7 10H2l7-10z"/></svg>
+  </button>
+  <div class="pago" id="pago" hidden>
+    <p>Alias</p>
+    <p class="alias" id="alias" style="color:#fff;font-size:23px"></p>
+    <p class="titular" id="titular"></p>
+    <button class="copiar" id="copiar" aria-live="polite">Copiar alias</button>
+    <p class="ayuda">Después abrí Mercado Pago, tocá Transferir y pegá el alias. Fijate que el nombre coincida.</p>
+  </div>
+
+  <a class="fila" id="instagram">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg>
+    <span><b>Instagram</b><small id="ig-texto">Seguinos</small></span>
+    <svg class="flecha" viewBox="0 0 16 22" fill="currentColor" aria-hidden="true"><path d="M2 1h5l7 10-7 10H2l7-10z"/></svg>
+  </a>
+  <a class="fila" id="resena">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></svg>
+    <span><b>Dejar una reseña</b><small>Contá tu experiencia en Google</small></span>
+    <svg class="flecha" viewBox="0 0 16 22" fill="currentColor" aria-hidden="true"><path d="M2 1h5l7 10-7 10H2l7-10z"/></svg>
+  </a>
+  <a class="fila" id="whatsapp">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m3 21 1.700-5A9 9 0 1 1 8 19.300z"/><path d="M8.500 10.500h7M8.500 14h4.500" stroke-linecap="round"/></svg>
+    <span><b>WhatsApp</b><small>Escribinos por consultas</small></span>
+    <svg class="flecha" viewBox="0 0 16 22" fill="currentColor" aria-hidden="true"><path d="M2 1h5l7 10-7 10H2l7-10z"/></svg>
+  </a>
+  <p class="aviso" id="aviso" aria-live="polite"></p>
+</main>
+<script>
+// DATOS DEL GIMNASIO: es lo único que hay que completar.
+const DATOS = {
+  alias: 'boltonx',      // alias de Mercado Pago
+  titular: 'Ilian Prieto',    // nombre que aparece al transferir
+  instagram: 'xboltonx',  // usuario, sin @
+  placeId: 'ChIJzT5qX0YZ6JURxJHyOrB7ans',    // identificador de Google Maps (empieza con ChIJ)
+  whatsapp: '5492954218037',   // 549 + característica + número, solo números
+  mensaje: 'Hola, quiero hacer una consulta.'
+};
+const $ = id => document.getElementById(id);
+const avisar = t => { $('aviso').textContent = t; };
+$('muestra').hidden = ['alias','titular','instagram','placeId','whatsapp'].every(k => DATOS[k]);
+
+$('alias').textContent = DATOS.alias || 'Falta el alias';
+$('titular').textContent = 'A nombre de: ' + (DATOS.titular || 'falta el titular');
+$('pagar').onclick = () => {
+  const abrir = $('pago').hidden;
+  $('pago').hidden = !abrir;
+  $('pagar').setAttribute('aria-expanded', abrir);
+};
+function copiarSeleccion() {
+  const r = document.createRange();
+  r.selectNodeContents($('alias'));
+  const sel = getSelection();
+  sel.removeAllRanges();
+  sel.addRange(r);
+  try { return document.execCommand('copy'); } catch { return false; }
+}
+$('copiar').onclick = async () => {
+  let ok = false;
+  try { await navigator.clipboard.writeText(DATOS.alias); ok = true; }
+  catch { ok = copiarSeleccion(); }
+  $('copiar').textContent = ok ? 'Alias copiado' : 'Mantené apretado el alias para copiarlo';
+  setTimeout(() => { $('copiar').textContent = 'Copiar alias'; }, 3500);
+};
+function enlace(id, dato, url) {
+  const a = $(id);
+  if (dato) { a.href = url; a.rel = 'noopener'; return; }
+  a.href = '#';
+  a.onclick = e => { e.preventDefault(); avisar('Este botón todavía no tiene el dato cargado.'); };
+}
+if (DATOS.instagram) $('ig-texto').textContent = '@' + DATOS.instagram;
+enlace('instagram', DATOS.instagram, 'https://www.instagram.com/' + encodeURIComponent(DATOS.instagram) + '/');
+enlace('resena', DATOS.placeId, 'https://search.google.com/local/writereview?placeid=' + encodeURIComponent(DATOS.placeId));
+enlace('whatsapp', DATOS.whatsapp, 'https://wa.me/' + DATOS.whatsapp + '?text=' + encodeURIComponent(DATOS.mensaje));
+</script>
+</body>
+</html>
