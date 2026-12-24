@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bolton</title>
-<meta name="description" content="Pagá, seguinos, dejá tu reseña o escribinos.">
+<meta name="description" content="Pagá, mirá los planes y horarios, seguinos o escribinos.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='300 0 500 505'%3E%3Cpath fill='%23ffd740' d='M360 13h85q12 0 18 10l134 207-160 249q-8 12-22 12h-87l169-261zM656 13h82L613 207l-47-74 74-111q6-9 16-9zM613 250l158 241h-82q-14 0-22-12L566 325z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
 [hidden]{display:none!important}
 body{min-height:100vh;min-height:100dvh;background:var(--negro);color:var(--texto);font-family:Antonio,"Arial Narrow",sans-serif;font-weight:500;font-size:17px;line-height:1.35}
 main{position:relative;overflow:hidden;width:100%;max-width:460px;min-height:100vh;min-height:100dvh;margin:auto;padding-bottom:28px;display:flex;flex-direction:column}
-.portada{position:relative;flex:none;height:clamp(250px,calc(100vh - 380px),370px);height:clamp(250px,calc(100svh - 380px),370px);display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px 22px}
+.portada{position:relative;flex:none;height:clamp(250px,calc(100vh - 552px),370px);height:clamp(250px,calc(100svh - 552px),370px);display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px 22px}
 .equis{position:absolute;right:-40px;top:-30px;height:calc(100% - 112px);width:auto}
 h1{position:relative;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(68px,22.5vw,102px);line-height:.95;letter-spacing:.005em}
 .lema{position:relative;font-size:18px;color:var(--suave)}
@@ -42,6 +42,14 @@ h1{position:relative;font-family:Anton,Impact,sans-serif;font-weight:400;font-si
 .app:active{background:var(--amarillo);color:#000}
 .app:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .pago .estado{min-height:46px;color:#fff}
+.info{margin:-10px 0 10px;padding:8px 20px 14px;border-left:6px solid var(--amarillo);background:#111}
+.info ul{list-style:none;padding:0}
+.info li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid #333}
+.info li:last-child{border-bottom:0}
+.info b{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;line-height:1.25}
+.info small{display:block;font-size:16px;line-height:1.3;color:var(--suave)}
+.info .valor{flex:none;font-family:Anton,Impact,sans-serif;font-size:25px;line-height:1.25;color:var(--amarillo);text-align:right;white-space:nowrap}
+.info .horas{font-size:20px}
 .aviso{padding:0 20px;color:var(--amarillo)}
 .muestra{padding:8px 16px;text-align:center;font-size:15px;background:#fff;color:#000}
 @media(prefers-reduced-motion:no-preference){.equis path{animation:entrar .5s cubic-bezier(.2,.8,.2,1) both}.equis path+path{animation-delay:.12s}@keyframes entrar{from{transform:translate(60px,-93px);opacity:0}}}
@@ -69,6 +77,17 @@ h1{position:relative;font-family:Anton,Impact,sans-serif;font-weight:400;font-si
     <button class="copiar" id="copiar" aria-live="polite">Copiar alias</button>
   </div>
 
+  <button class="fila" id="planes-boton" aria-expanded="false" aria-controls="planes">
+    <span class="aro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7v10M17 7v10M4 9.500v5M20 9.500v5M7 12h10"/></svg></span>
+    <span><b>Planes</b><small>Precios por mes</small></span>
+  </button>
+  <div class="info" id="planes" hidden><ul id="planes-lista"></ul></div>
+  <button class="fila" id="horarios-boton" aria-expanded="false" aria-controls="horarios">
+    <span class="aro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></svg></span>
+    <span><b>Horarios</b><small>Lunes a sábado</small></span>
+  </button>
+  <div class="info" id="horarios" hidden><ul id="horarios-lista"></ul></div>
+
   <a class="fila" id="instagram">
     <span class="aro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg></span>
     <span><b>Instagram</b><small id="ig-texto">Seguinos</small></span>
@@ -91,7 +110,18 @@ const DATOS = {
   instagram: 'xboltonx',  // usuario, sin @
   placeId: 'ChIJzT5qX0YZ6JURxJHyOrB7ans',    // identificador de Google Maps (empieza con ChIJ)
   whatsapp: '5492954218037',   // 549 + característica + número, solo números
-  mensaje: 'Hola, quiero hacer una consulta.'
+  mensaje: 'Hola, quiero hacer una consulta.',
+  planes: [
+    { nombre: 'Semipersonalizado', detalle: '2 a 3 días', precio: '$50.000' },
+    { nombre: 'Semipersonalizado', detalle: '4 a 5 días', precio: '$55.000' },
+    { nombre: 'Pase libre', detalle: 'Sin acompañamiento', precio: '$45.000' },
+    { nombre: 'Plan amigos', detalle: '4 personas, $40.000 cada una. Un integrante del grupo paga las 4 cuotas juntas por transferencia.', precio: '$160.000' }
+  ],
+  horarios: [
+    { dia: 'Lunes a viernes', horas: ['7:00 a 11:00', '13:00 a 22:00'] },
+    { dia: 'Sábados', horas: ['9:00 a 12:00', '18:00 a 21:00'] },
+    { dia: 'Domingos', horas: ['Cerrado'] }
+  ]
 };
 const $ = id => document.getElementById(id);
 const avisar = t => { $('aviso').textContent = t; };
@@ -99,11 +129,31 @@ $('muestra').hidden = ['alias','titular','instagram','placeId','whatsapp'].every
 
 $('alias').textContent = DATOS.alias || 'Falta el alias';
 $('titular').textContent = 'A nombre de: ' + (DATOS.titular || 'falta el titular');
-$('pagar').onclick = () => {
-  const abrir = $('pago').hidden;
-  $('pago').hidden = !abrir;
-  $('pagar').setAttribute('aria-expanded', abrir);
-};
+function desplegable(boton, panel) {
+  $(boton).onclick = () => {
+    const abrir = $(panel).hidden;
+    $(panel).hidden = !abrir;
+    $(boton).setAttribute('aria-expanded', abrir);
+  };
+}
+desplegable('pagar', 'pago');
+desplegable('planes-boton', 'planes');
+desplegable('horarios-boton', 'horarios');
+function renglon(lista, titulo, detalle, valores, clase) {
+  const li = document.createElement('li');
+  const izq = document.createElement('span');
+  const b = document.createElement('b');
+  b.textContent = titulo;
+  izq.append(b);
+  if (detalle) { const d = document.createElement('small'); d.textContent = detalle; izq.append(d); }
+  const der = document.createElement('span');
+  der.className = clase;
+  valores.forEach(v => { const x = document.createElement('div'); x.textContent = v; der.append(x); });
+  li.append(izq, der);
+  $(lista).append(li);
+}
+DATOS.planes.forEach(p => renglon('planes-lista', p.nombre, p.detalle, [p.precio], 'valor'));
+DATOS.horarios.forEach(h => renglon('horarios-lista', h.dia, '', h.horas, 'valor horas'));
 function copiarSeleccion() {
   const r = document.createRange();
   r.selectNodeContents($('alias'));
